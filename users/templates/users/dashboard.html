@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartMoney - Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+         body {
+            background-color: #f1f5f9;
+            color: #1e293b;
+            height: 100vh;
+            overflow: hidden;
+        }
+        .app-layout {
+            display: flex;
+            height: 100vh;
+            padding: 16px;
+            gap: 20px;
+        }
+        .sidebar {
+            width: 250px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 24px;
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+            flex-shrink: 0;
+        }
+        .brand-logo {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            padding: 0 12px 32px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 14px;
+            transition: all 0.2s ease;
+        }
+        .nav-link:hover, .nav-link.active {
+            background-color: #2563eb;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .submenu {
+            list-style: none;
+            padding-left: 20px;
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            margin-top: 4px;
+        }
+        .nav-item.active .submenu {
+            display: flex;
+        }
+        .submenu-link {
+            display: block;
+            padding: 8px 12px;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+        .submenu-link:hover, .submenu-link.active {
+            background-color: rgba(37, 99, 235, 0.1);
+            color: #2563eb;
+        }
+
+        .sidebar-bottom {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: auto;
+        }
+        .logout-btn {
+            width: 100%;
+            background: none;
+            border: none;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: #ef4444;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 14px;
+            transition: all 0.2s ease;
+        }
+        .logout-btn:hover {
+            background-color: rgba(239, 68, 68, 0.08);
+        }
+
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            height: 100%;
+            overflow-y: auto;
+            padding-right: 8px;
+        }
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            padding: 20px 28px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+            border: 1px solid #f1f5f9;
+        }
+        .user-greeting h2 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .top-actions {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        .btn-add {
+            background: #2563eb;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+            transition: all 0.2s;
+        }
+        .btn-add:hover {
+            background: #1d4ed8;
+        }
+
+        /* Dashboard grid charts */
+        .dashboard-analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+            border: 1px solid #f1f5f9;
+        }
+        .card-full {
+            grid-column: span 2;
+        }
+        .card-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            margin-bottom: 16px;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="app-layout">
+        <!-- off-white sidebar -->
+        <aside class="sidebar">
+            <div class="brand-logo">
+                💎 SmartMoney
+            </div>
+
+            <ul class="nav-menu">
+                <li><a href="{% url 'dashboard' %}" class="nav-link active">Dashboard</a></li>
+                <li><a href="{% url 'income_index' %}" class="nav-link">Income</a></li>
+                <li><a href="{% url 'expense_index' %}" class="nav-link">Expense</a></li>
+                <li><a href="{% url 'history' %}" class="nav-link">Transaction History</a></li>
+            </ul>
+
+            <div class="sidebar-bottom">
+                <a href="{% url 'profile' %}" class="nav-link">Profile</a>
+                <form action="{% url 'logout' %}" method="POST" style="margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Dashboard Connect-->
+        <main class="main-wrapper">
+            <header class="topbar">
+                <div class="user-greeting">
+                    <h2>Welcome back, {{ request.user.username }}! 👋</h2>
+                </div>
+                <div class="top-actions">
+                    <a href="{% url 'add_income' %}" class="btn-add">+ Add Income</a>
+                    <a href="{% url 'add_expense' %}" class="btn-add" style="background: #ef4444; box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);">+ Add Expense</a>
+                </div>
+            </header>
+
+            <div class="dashboard-analytics-grid">
+
+                <!-- 1. Month-wise Income Bar Chart -->
+                <section class="card">
+                    <h3 class="card-title">Monthly Income Analysis (Bar Chart)</h3>
+                    <div class="chart-container">
+                        <canvas id="incomeBarChart"></canvas>
+                    </div>
+                </section>
+
+                <!-- 2. Expense Pie Chart -->
+                <section class="card">
+                    <h3 class="card-title">Expense Breakdown (Pie Chart)</h3>
+                    <div class="chart-container">
+                        <canvas id="expensePieChart"></canvas>
+                    </div>
+                </section>
+
+                <!--3. Combined Trend Chart -->
+                <section class="card card-full">
+                    <h3 class="card-title">Financial Trend (Combined Overview)</h3>
+                    <div class="chart-container" style="height: 280px;">
+                        <canvas id="combinedTrendChart"></canvas>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    {{ income_months|json_script:"income-months-data" }}
+    {{ income_month_data|json_script:"income-values-data" }}
+
+{{ income_months|json_script:"income-months-data" }}
+{{ income_month_data|json_script:"income-values-data" }}
+{{ expense_categories|json_script:"expense-categories-data" }}
+{{ expense_amounts|json_script:"expense-amounts-data" }}
+{{ expense_months|json_script:"expense-months-data" }}
+{{ expense_month_data|json_script:"expense-values-data" }}
+{{ combined_labels|json_script:"combined-labels-data" }}
+{{ combined_income_data|json_script:"combined-income-data" }}
+{{ combined_expense_data|json_script:"combined-expense-data" }}
+
+<script>
+const combinedLabels = JSON.parse(document.getElementById('combined-labels-data').textContent);
+const combinedIncome = JSON.parse(document.getElementById('combined-income-data').textContent);
+const combinedExpense = JSON.parse(document.getElementById('combined-expense-data').textContent);
+const expenseMonths = JSON.parse(document.getElementById('expense-months-data').textContent);
+const expenseValues = JSON.parse(document.getElementById('expense-values-data').textContent);
+const incomeMonths = JSON.parse(document.getElementById('income-months-data').textContent);
+const incomeValues = JSON.parse(document.getElementById('income-values-data').textContent);
+const expenseCategories = JSON.parse(document.getElementById('expense-categories-data').textContent);
+const expenseAmounts = JSON.parse(document.getElementById('expense-amounts-data').textContent);
+
+// 1. Monthly Income Bar Chart
+const ctxIncome = document.getElementById('incomeBarChart').getContext('2d');
+new Chart(ctxIncome, {
+    type: 'bar',
+    data: {
+        labels: incomeMonths,
+        datasets: [{
+            label: 'Income (₹)',
+            data: incomeValues,
+            backgroundColor: 'rgba(16, 185, 129, 0.2)',
+            borderColor: '#10b981',
+            borderWidth: 2,
+            borderRadius: 8
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+            x: { grid: { display: false } }
+        }
+    }
+});
+
+// 2. Expense Pie Chart
+const ctxExpense = document.getElementById('expensePieChart').getContext('2d');
+new Chart(ctxExpense, {
+    type: 'pie',
+    data: {
+        labels: expenseCategories,
+        datasets: [{
+            data: expenseAmounts,
+            backgroundColor: ['#ef4444', '#f59e0b', '#3b82f6', '#8b5cf6', '#06b6d4', '#84cc16'],
+            borderWidth: 2,
+            borderColor: '#ffffff'
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'bottom' } }
+    }
+});
+
+// 3. Combined Trend Chart
+const ctxCombined = document.getElementById('combinedTrendChart').getContext('2d');
+new Chart(ctxCombined, {
+    type: 'line',
+    data: {
+        labels: combinedLabels,
+        datasets: [
+            {
+                label: 'Income',
+                data: combinedIncome,
+                borderColor: '#10b981',
+                backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                fill: true,
+                tension: 0.4
+            },
+            {
+                label: 'Expense',
+                data: combinedExpense,
+                borderColor: '#ef4444',
+                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                fill: true,
+                tension: 0.4
+            }
+        ]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { position: 'top' } },
+        scales: {
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' } },
+            x: { grid: { display: false } }
+        }
+    }
+});
+</script>
+</body>
+</html>

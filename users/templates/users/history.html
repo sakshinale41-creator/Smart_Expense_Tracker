@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction History - Smart Expense Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        body {
+            background-color: #eef4fb;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+
+        .app-layout {
+        display: flex;
+        height: 100vh;
+        padding: 16px;
+        gap: 20px;
+        overflow: hidden;
+        }
+
+       .sidebar {
+            width: 250px;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 24px;
+            padding: 24px 16px;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+            flex-shrink: 0;
+        }
+
+        .brand-logo {
+            font-size: 22px;
+            font-weight: 700;
+            color: #0f172a;
+            padding: 0 12px 32px 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-menu {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background-color: #2563eb;
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        .submenu {
+            list-style: none;
+            padding-left: 20px;
+            display: none;
+            flex-direction: column;
+            gap: 4px;
+            margin-top: 4px;
+        }
+
+        .nav-item.active .submenu {
+            display: flex;
+        }
+
+        .submenu-link {
+            display: block;
+            padding: 8px 12px;
+            color: #64748b;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            border-radius: 10px;
+            transition: all 0.2s ease;
+        }
+
+        .submenu-link:hover, .submenu-link.active {
+            background-color: rgba(37, 99, 235, 0.1);
+            color: #2563eb;
+        }
+
+        .sidebar-bottom {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            margin-top: auto;
+        }
+
+        .logout-btn {
+            width: 100%;
+            background: none;
+            border: none;
+            cursor: pointer;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 16px;
+            color: #ef4444;
+            font-size: 14px;
+            font-weight: 500;
+            border-radius: 14px;
+            transition: all 0.2s ease;
+        }
+        .logout-btn:hover {
+            background-color: rgba(239, 68, 68, 0.08);
+        }
+
+        .main-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    height: 100%;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            padding: 16px 24px;
+            border-radius: 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .user-greeting h2 {
+            font-size: 18px;
+            font-weight: 700;
+            color: #0f172a;
+        }
+
+        /* ---- Header action icons (Add / Remove / Monthly List / PDF / Excel) ---- */
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .icon-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: #eff6ff;
+            color: #2563eb;
+            border: none;
+            border-radius: 12px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .icon-btn:hover {
+            background: #2563eb;
+            color: #ffffff;
+            transform: translateY(-1px);
+        }
+        .icon-btn-danger {
+            background: #fef2f2;
+            color: #ef4444;
+        }
+        .icon-btn-danger:hover {
+            background: #ef4444;
+            color: #ffffff;
+        }
+        .icon-btn-danger.active {
+            background: #ef4444;
+            color: #ffffff;
+        }
+        .icon-btn-pdf {
+            background: #fef2f2;
+            color: #dc2626;
+        }
+        .icon-btn-pdf:hover {
+            background: #dc2626;
+            color: #ffffff;
+        }
+        .icon-btn-excel {
+            background: #ecfdf5;
+            color: #059669;
+        }
+        .icon-btn-excel:hover {
+            background: #059669;
+            color: #ffffff;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+        }
+        .filter-form {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .filter-form input, .filter-form select {
+            padding: 10px 14px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-size: 14px;
+            outline: none;
+            background: #fff;
+            color: #0f172a;
+        }
+        .filter-form input {
+            flex: 1;
+            min-width: 200px;
+        }
+        .btn-filter {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-filter:hover {
+            background: #1d4ed8;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+        }
+        th, td {
+            padding: 14px 16px;
+            border-bottom: 1px solid #f1f5f9;
+            font-size: 14px;
+        }
+        th {
+            font-weight: 600;
+            color: #64748b;
+            background: #f8fafc;
+            border-radius: 8px 8px 0 0;
+        }
+        tr:hover td {
+            background-color: #f8fafc;
+        }
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-income {
+            background: #d1fae5;
+            color: #065f46;
+        }
+        .badge-expense {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Checkbox column (hidden by default, shown when Remove mode is active) */
+        .select-col {
+            display: none;
+            width: 36px;
+        }
+        .select-col.show-col {
+            display: table-cell;
+        }
+        .row-checkbox {
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        .bulk-delete-bar {
+            display: none;
+            justify-content: flex-end;
+            margin-bottom: 12px;
+        }
+        .bulk-delete-bar.show {
+            display: flex;
+        }
+        .btn-delete-selected {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .btn-delete-selected:hover {
+            background: #dc2626;
+        }
+    </style>
+</head>
+<body>
+
+     <div class="app-layout">
+        <!-- off-white sidebar -->
+        <aside class="sidebar">
+            <div class="brand-logo">
+                💎 SmartMoney
+            </div>
+
+            <ul class="nav-menu">
+                <li><a href="{% url 'dashboard' %}" class="nav-link">Dashboard</a></li>
+                <li><a href="{% url 'income_index' %}" class="nav-link">Income</a></li>
+                <li><a href="{% url 'expense_index' %}" class="nav-link">Expense</a></li>
+                <li><a href="{% url 'history' %}" class="nav-link active">Transaction History</a></li>
+            </ul>
+
+            <div class="sidebar-bottom">
+                <a href="{% url 'profile' %}" class="nav-link">Profile</a>
+                <form action="{% url 'logout' %}" method="POST" style="margin: 0;">
+                    {% csrf_token %}
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-wrapper">
+            <header class="topbar">
+                <div class="user-greeting">
+                    <h2>Transaction History</h2>
+                </div>
+
+                <div class="header-actions">
+
+                    <!-- REMOVE -->
+                    <button type="button" class="icon-btn icon-btn-danger" title="Remove Transactions" id="toggleRemoveBtn" onclick="toggleRemoveMode()">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="3 6 5 6 21 6"></polyline>
+                            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path>
+                        </svg>
+                    </button>
+
+                    <!-- MONTHLY LIST -->
+                    <a href="{% url 'monthly_report' %}" class="icon-btn" title="Monthly List">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                            <line x1="16" y1="2" x2="16" y2="6"></line>
+                            <line x1="8" y1="2" x2="8" y2="6"></line>
+                            <line x1="3" y1="10" x2="21" y2="10"></line>
+                        </svg>
+                    </a>
+
+                    <!-- PDF DOWNLOAD -->
+                    <a href="{% url 'export_transactions_pdf' %}?{{ request.GET.urlencode }}" class="icon-btn icon-btn-pdf" title="Download PDF">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <text x="12" y="18" font-size="7" font-weight="700" text-anchor="middle" fill="currentColor" stroke="none" font-family="sans-serif">PDF</text>
+                        </svg>
+                    </a>
+
+                    <!-- EXCEL DOWNLOAD -->
+                    <a href="{% url 'export_transactions_excel' %}?{{ request.GET.urlencode }}" class="icon-btn icon-btn-excel" title="Download Excel">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <line x1="9" y1="13" x2="15" y2="19"></line>
+                            <line x1="15" y1="13" x2="9" y2="19"></line>
+                        </svg>
+                    </a>
+                </div>
+            </header>
+
+            <div class="card">
+                <!-- Filter & Search Form -->
+                <form method="GET" class="filter-form">
+                    <!-- Search Box -->
+                    <input type="text" name="search" placeholder="Search Income or Expense..." value="{{ search_query }}">
+
+                    <!-- Category Dropdown (Dynamic) -->
+                    <select name="category">
+                        <option value="">All Sources</option>
+                        {% for cat in all_sources %}
+                            <option value="{{ cat }}" {% if sources_filter == cat %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <!-- Account Dropdown (Dynamic) -->
+                    <select name="account">
+                        <option value="">All Accounts</option>
+                        {% for acc in all_accounts %}
+                            <option value="{{ acc }}" {% if account_filter == acc %}selected{% endif %}>{{ acc }}</option>
+                        {% endfor %}
+                    </select>
+
+                    <button type="submit" class="btn-filter">Filter</button>
+                </form>
+
+                <!-- Bulk delete bar (shown only when Remove mode is active) -->
+                <form method="POST" action="{% url 'bulk_delete_transactions' %}" id="bulkDeleteForm">
+                    {% csrf_token %}
+                    <div class="bulk-delete-bar" id="bulkDeleteBar">
+                        <button type="submit" class="btn-delete-selected" onclick="return confirm('Selected transactions delete karायच्या का?');">
+                            Delete Selected
+                        </button>
+                    </div>
+
+                    <!-- Transactions Table -->
+                    {% if transactions %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="select-col" id="selectHeaderCol"></th>
+                                <th>Date</th>
+                                <th>Type</th>
+                                <th>Sources</th>
+                                <th>Account</th>
+                                <th>Amount</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for tx in transactions %}
+                            <tr>
+                                <td class="select-col">
+                                    <input type="checkbox" class="row-checkbox" name="selected_transactions"
+                                           value="{{ tx.type }}-{{ tx.id }}">
+                                </td>
+                                <td>{{ tx.date }}</td>
+                                <td>
+                                    {% if tx.type == 'Income' %}
+                                        <span class="badge badge-income">Income</span>
+                                    {% else %}
+                                        <span class="badge badge-expense">Expense</span>
+                                    {% endif %}
+                                </td>
+                                <td style="font-weight: 600; color: #0f172a;">{{ tx.category }}</td>
+                                <td>{{ tx.account }}</td>
+                                <td style="font-weight: 700; color: {{ tx.color }};">
+                                    {% if tx.type == 'Income' %}+{% else %}-{% endif %}₹{{ tx.amount }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                        <p style="text-align: center; color: #64748b; padding: 40px 0;">No transactions found.</p>
+                    {% endif %}
+                </form>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        let removeMode = false;
+
+        function toggleRemoveMode() {
+            removeMode = !removeMode;
+
+            const cols = document.querySelectorAll('.select-col');
+            const bar = document.getElementById('bulkDeleteBar');
+            const btn = document.getElementById('toggleRemoveBtn');
+
+            cols.forEach(col => col.classList.toggle('show-col', removeMode));
+            bar.classList.toggle('show', removeMode);
+            btn.classList.toggle('active', removeMode);
+        }
+    </script>
+
+</body>
+</html>

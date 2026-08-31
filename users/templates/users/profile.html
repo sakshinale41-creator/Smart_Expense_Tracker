@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Profile Page - Center Stack Layout</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background: #f8fafc; color: #0f172a; padding: 40px 20px; display: flex; justify-content: center; }
+
+        /* Main Center Wrapper */
+        .profile-wrapper { width: 100%; max-width: 800px; display: flex; flex-direction: column; align-items: center; }
+
+        /* Profile Top Header */
+        .profile-header { text-align: center; margin-bottom: 30px; }
+        .profile-avatar { width: 90px; height: 90px; border-radius: 50%; background: #2563eb; color: white; display: flex; align-items: center; justify-content: center; font-size: 36px; font-weight: bold; margin: 0 auto 12px auto; }
+        .profile-name { font-size: 22px; font-weight: 700; color: #0f172a; margin-bottom: 4px; }
+        .profile-role { font-size: 14px; color: #64748b; }
+
+        /* Stack Menu & Section Container */
+        .menu-stack { width: 100%; display: flex; flex-direction: column; gap: 15px; }
+
+        /* Menu Button Style */
+        .menu-btn { background: white; border: 1px solid #e2e8f0; padding: 16px 20px; border-radius: 12px; font-size: 15px; font-weight: 600; color: #475569; cursor: pointer; text-align: left; width: 100%; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+        .menu-btn:hover { border-color: #cbd5e1; color: #2563eb; }
+        .menu-btn.active { background: #eff6ff; color: #2563eb; border-color: #93c5fd; }
+
+        /* Logout Special Styling */
+        .menu-btn.logout-btn { color: #dc2626; border-color: #fca5a5; }
+        .menu-btn.logout-btn:hover { background: #fef2f2; border-color: #ef4444; }
+
+        .arrow-icon { font-size: 12px; transition: transform 0.3s; }
+        .menu-btn.active .arrow-icon { transform: rotate(180deg); }
+
+        /* Expandable Content Box (Hidden by default) */
+        .content-box { background: white; border: 1px solid #e2e8f0; border-top: none; border-radius: 0 0 12px 12px; padding: 30px; margin-top: -10px; margin-bottom: 10px; display: none; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+        .content-box.open { display: block; }
+
+        /* Form Inputs Styling */
+        .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+        label { font-size: 12px; font-weight: 600; display: block; margin-bottom: 6px; color: #475569; }
+
+        input[type="text"], input[type="email"], input[type="number"], input[type="date"], select {
+        width: 100%; padding: 11px 14px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none; background: #fff; color: #0f172a;
+        }
+        input:focus, select:focus { border-color: #2563eb; box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+
+        .checkbox-group { display: flex; flex-direction: column; gap: 14px; margin-top: 15px; }
+        .checkbox-item { display: flex; align-items: center; gap: 12px; }
+        .checkbox-item input[type="checkbox"] { width: 18px; height: 18px; cursor: pointer; accent-color: #2563eb; }
+        .checkbox-item label { margin-bottom: 0; font-size: 14px; font-weight: 500; cursor: pointer; color: #0f172a; }
+
+        button[type="submit"] { background: #2563eb; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px; transition: background 0.2s; }
+        button[type="submit"]:hover { background: #1d4ed8; }
+
+        .alert-success { background: #d1fae5; color: #065f46; padding: 14px; border-radius: 8px; font-size: 14px; margin-bottom: 20px; width: 100%; font-weight: 500; }
+    </style>
+</head>
+<body>
+
+<div class="profile-wrapper">
+
+    <!-- Profile Header (Center) -->
+    <div class="profile-header">
+        <div class="profile-avatar">
+            {{ request.user.username|slice:":1"|upper }}
+        </div>
+        <div class="profile-name">{{ request.user.username }}</div>
+        <div class="profile-role">{{ request.user.email }}</div>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert-success">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST" style="width: 100%;">
+        {% csrf_token %}
+
+        <div class="menu-stack">
+
+            <!-- 1. Profile Information Item -->
+            <div>
+                <button type="button" class="menu-btn active" onclick="toggleSection('sec-1', this)">
+                    <span>Profile Information</span>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div id="sec-1" class="content-box open">
+                    <div class="grid-3">
+                        <div>
+                            <label>First Name</label>
+                            <input type="text" name="first_name">
+                        </div>
+                        <div>
+                            <label>Middle Name</label>
+                            <input type="text" name="middle_name">
+                        </div>
+                        <div>
+                            <label>Last Name</label>
+                            <input type="text" name="last_name">
+                        </div>
+                    </div>
+
+                    <div class="grid-3">
+                        <div>
+                            <label>Gender</label>
+                            <select name="gender">
+                                <option value="" selected disabled hidden>Select Gender</option>
+                                <option value="Male" {% if profile.gender == 'Male' %}selected{% endif %}>Male</option>
+                                <option value="Female" {% if profile.gender == 'Female' %}selected{% endif %}>Female</option>
+                                <option value="Other" {% if profile.gender == 'Other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Email Address</label>
+                            <input type="email" name="email">
+                        </div>
+                        <div>
+                            <label>Mobile Number</label>
+                            <input type="text" name="mobile_number">
+                        </div>
+                    </div>
+                    <button type="submit">Save Changes</button>
+                </div>
+            </div>
+
+            <!-- 2. Financial Preferences Item -->
+            <div>
+                <button type="button" class="menu-btn" onclick="toggleSection('sec-2', this)">
+                    <span>Financial Preferences</span>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div id="sec-2" class="content-box">
+                    <div class="grid-2">
+                        <div>
+                            <label>Default Account</label>
+                            <select name="default_account">
+                                <option value="" selected disabled hidden>Select Account</option>
+                                <option value="Cash" {% if profile.default_account == 'Cash' %}selected{% endif %}>Cash</option>
+                                <option value="Bank" {% if profile.default_account == 'Bank' %}selected{% endif %}>Bank</option>
+                                <option value="UPI" {% if profile.default_account == 'UPI' %}selected{% endif %}>UPI</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Monthly Income (₹)</label>
+                            <input type="number" step="0.01" name="monthly_income">
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div>
+                            <label>Monthly Budget (₹)</label>
+                            <input type="number" step="0.01" name="monthly_budget">
+                        </div>
+                        <div>
+                            <label>Salary Date</label>
+                            <input type="date" name="salary_date" value="{{ profile.salary_date|date:'Y-m-d' }}">
+                        </div>
+                    </div>
+                    <button type="submit">Save Changes</button>
+                </div>
+            </div>
+
+            <!-- 3. Budget Alerts Item -->
+            <div>
+                <button type="button" class="menu-btn" onclick="toggleSection('sec-3', this)">
+                    <span>Budget Alerts</span>
+                    <span class="arrow-icon">▼</span>
+                </button>
+                <div id="sec-3" class="content-box">
+                    <div style="margin-bottom: 20px;">
+                        <label>Expense Limit (₹)</label>
+                        <input type="number" step="0.01" name="expense_limit" value="{{ profile.expense_limit }}">
+                    </div>
+
+                    <div class="checkbox-group" style="margin-bottom: 25px;">
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="budget_alert" name="budget_alert" {% if profile.budget_alert %}checked{% endif %}>
+                            <label for="budget_alert">Budget Alert</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="budget_80_alert" name="budget_80_alert" {% if profile.budget_80_alert %}checked{% endif %}>
+                            <label for="budget_80_alert">80% Budget Alert</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" id="low_balance_alert" name="low_balance_alert" {% if profile.low_balance_alert %}checked{% endif %}>
+                            <label for="low_balance_alert">Low Balance Alert</label>
+                        </div>
+                    </div>
+                    <button type="submit">Save Changes</button>
+                </div>
+            </div>
+
+        </div>
+    </form>
+
+    <!-- 4. Logout Item -->
+    <div class="menu-stack" style="margin-top: 15px;">
+        <div>
+            <button type="button" class="menu-btn logout-btn" onclick="toggleSection('sec-5', this)">
+                <span>Logout</span>
+                <span class="arrow-icon">▼</span>
+            </button>
+            <div id="sec-5" class="content-box">
+                <p style="color: #64748b; font-size: 14px; margin-bottom: 20px;">Are you sure you want to log out from your account?</p>
+                <form action="{% url 'logout' %}" method="POST">
+                    {% csrf_token %}
+                    <button type="submit" style="background: #dc2626; color: white; border: none; padding: 12px 24px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 14px;">
+                        Yes, Logout
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- JavaScript for Accordion Dropdown Effect -->
+<script>
+    function toggleSection(sectionId, btnElement) {
+        const contentBox = document.getElementById(sectionId);
+        const isOpen = contentBox.classList.contains('open');
+
+        // Close all other open sections
+        document.querySelectorAll('.content-box').forEach(box => box.classList.remove('open'));
+        document.querySelectorAll('.menu-btn').forEach(btn => btn.classList.remove('active'));
+
+        // If it wasn't open, open it
+        if (!isOpen) {
+            contentBox.classList.add('open');
+            btnElement.classList.add('active');
+        }
+    }
+</script>
+
+</body>
+</html>

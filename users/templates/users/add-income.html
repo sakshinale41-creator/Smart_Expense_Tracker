@@ -1,0 +1,233 @@
+{% block content %}
+<style>
+    body {
+        background-color: #fcfcfd;
+        background-image: radial-gradient(#e2e8f0 1.2px, transparent 1.2px);
+        background-size: 24px 24px;
+    }
+    .add-income-container {
+        background: #ffffff;
+        width: 100%;
+        max-width: 650px;
+        padding: 40px;
+        border-radius: 20px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+        border: 1px solid #f1f5f9;
+        position: relative;
+        overflow: hidden;
+        margin: 40px auto;
+    }
+
+    .add-income-container::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 5px;
+        background: linear-gradient(90deg, #a5b4fc, #cbd5e1, #93c5fd);
+    }
+
+    .back-btn {
+        display: inline-block;
+        text-decoration: none;
+        font-size: 22px;
+        color: #475569;
+        font-weight: 700;
+        margin-bottom: 12px;
+        transition: transform 0.2s ease, color 0.2s ease;
+    }
+    .back-btn:hover {
+        color: #4338ca;
+        transform: translateX(-4px);
+    }
+
+    .title {
+        font-size: 26px;
+        color: #334155;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        margin: 0;
+    }
+    .subtitle {
+        color: #94a3b8;
+        font-size: 14px;
+        margin-top: 6px;
+        margin-bottom: 28px;
+    }
+    .income-form {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+    .form-group:has(textarea),
+    .form-group:has(#other-income),
+    .form-group:has(#other-payment) {
+        grid-column: span 2;
+    }
+    .form-group label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 8px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px 16px;
+        border: 1px solid #f1f5f9;
+        border-radius: 12px;
+        font-size: 14px;
+        color: #475569;
+        background-color: #f8fafc;
+        transition: all 0.2s ease-in-out;
+        outline: none;
+        box-sizing: border-box;
+    }
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        background-color: #ffffff;
+        border-color: #c7d2fe;
+        box-shadow: 0 0 0 3px rgba(199, 210, 254, 0.3);
+    }
+    textarea {
+        resize: vertical;
+        min-height: 90px;
+    }
+    .income-form button[type="submit"] {
+        grid-column: span 2;
+        width: 100%;
+        background: #e0e7ff;
+        color: #4338ca;
+        padding: 14px;
+        border: none;
+        border-radius: 12px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: none;
+        transition: all 0.2s ease;
+        margin-top: 10px;
+    }
+    .income-form button[type="submit"]:hover {
+        background: #c7d2fe;
+    }
+    @media (max-width: 550px) {
+        .income-form {
+            grid-template-columns: 1fr;
+        }
+        .form-group:has(textarea),
+        .form-group:has(#other-income),
+        .form-group:has(#other-payment),
+        .income-form button[type="submit"] {
+            grid-column: span 1;
+        }
+    }
+</style>
+
+<div class="add-income-container">
+    <a href="{% url 'income_index' %}" class="back-btn" title="Go Back">&#8592;</a>
+
+    <h1 class="title">{% if view_mode %}View Income Details{% elif edit_mode %}Edit Income{% else %}Income Management{% endif %}</h1>
+    <p class="subtitle">{% if view_mode %}Read-only view of income details{% elif edit_mode %}Update your income details{% else %}Add and manage your monthly income{% endif %}</p>
+
+    <form method="POST" class="income-form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next_page }}">
+
+        <fieldset {% if view_mode %}disabled{% endif %} style="border: none; padding: 0; margin: 0; grid-column: span 2; display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px;">
+
+            <!-- Row 1: Financial Year & Monthly Income -->
+            <div class="form-group">
+                <label for="financial-year">Financial Year</label>
+                {{ form.financial_year }}
+            </div>
+
+            <div class="form-group">
+                <label for="income-month">Monthly Income</label>
+                {{ form.monthly_income }}
+            </div>
+
+            <!-- Row 2: Amount & Income Source -->
+            <div class="form-group">
+                <label for="amount">Amount (Rs.)</label>
+                {{ form.amount }}
+            </div>
+
+            <div class="form-group">
+                <label for="income-source">Income Source</label>
+                {{ form.income_source }}
+            </div>
+
+            <div class="form-group" id="other-income-group" style="display: none;">
+                <label for="other-income">Other Income Name</label>
+                <input type="text" id="other-income" name="other_income_source" placeholder="Enter income name">
+            </div>
+
+            <!-- Row 3: Payment Method & Date -->
+            <div class="form-group">
+                <label for="payment-method">Payment Method</label>
+                {{ form.payment_method }}
+            </div>
+
+            <div class="form-group">
+                <label for="income-date">Date</label>
+                {{ form.date }}
+            </div>
+
+            <div class="form-group" id="other-payment-group" style="display: none;">
+                <label for="other-payment">Other Payment Method</label>
+                <input type="text" id="other-payment" name="other_payment_method" placeholder="Enter payment method">
+            </div>
+
+            <!-- Row 4: Description -->
+            <div class="form-group">
+                <label for="description">Description</label>
+                {{ form.description }}
+            </div>
+
+        </fieldset>
+
+        {% if not view_mode %}
+        <button type="submit">
+            {% if edit_mode %}Update Income{% else %}Save Income{% endif %}
+        </button>
+        {% endif %}
+
+    </form>
+</div>
+
+<script>
+    const incomeSource = document.getElementById("id_income_source") || document.getElementById("income-source");
+    const otherIncomeGroup = document.getElementById("other-income-group");
+
+    if (incomeSource) {
+        incomeSource.addEventListener("change", function () {
+            if (this.value.toLowerCase() === "other") {
+                otherIncomeGroup.style.display = "flex";
+            } else {
+                otherIncomeGroup.style.display = "none";
+            }
+        });
+    }
+
+    const paymentMethod = document.getElementById("id_payment_method") || document.getElementById("payment-method");
+    const otherPaymentGroup = document.getElementById("other-payment-group");
+
+    if (paymentMethod) {
+        paymentMethod.addEventListener("change", function () {
+            if (this.value.toLowerCase() === "other") {
+                otherPaymentGroup.style.display = "flex";
+            } else {
+                otherPaymentGroup.style.display = "none";
+            }
+        });
+    }
+</script>
+{% endblock %}

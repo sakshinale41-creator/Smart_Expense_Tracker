@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Add Monthly Expense & Fetch Balance</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        body {
+            background-color: #f8fafc;
+            background-image: radial-gradient(#cbd5e1 1.2px, transparent 1.2px);
+            background-size: 24px 24px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+        }
+        .expense-card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 650px;
+            padding: 36px;
+            border-radius: 20px;
+            box-shadow: 0 20px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.03);
+            border: 1px solid #e2e8f0;
+            position: relative;
+            overflow: hidden;
+        }
+        .expense-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, #ef4444, #f97316, #3b82f6);
+        }
+
+        /* Back Arrow Styling */
+        .back-btn {
+            display: inline-block;
+            text-decoration: none;
+            font-size: 24px;
+            color: #475569;
+            font-weight: 700;
+            margin-bottom: 8px;
+            transition: transform 0.2s ease, color 0.2s ease;
+        }
+        .back-btn:hover {
+            color: #ef4444;
+            transform: translateX(-4px);
+        }
+
+        .title {
+            font-size: 24px;
+            color: #0f172a;
+            font-weight: 700;
+        }
+        .subtitle {
+            color: #64748b;
+            font-size: 14px;
+            margin-top: 4px;
+            margin-bottom: 24px;
+        }
+        .expense-form {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+        .form-group label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            margin-bottom: 8px;
+        }
+        .form-group input[type="month"],
+        .form-group input[type="date"],
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 1px solid #cbd5e1;
+            border-radius: 12px;
+            font-size: 14px;
+            color: #0f172a;
+            background-color: #f8fafc;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            background-color: #ffffff;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.15);
+        }
+
+        /* Compact Monthly Summary Styling */
+        .fetched-summary-box {
+            display: none;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            padding: 12px 14px;
+            border-radius: 12px;
+            margin-top: 8px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .summary-header {
+            font-size: 12px;
+            font-weight: 700;
+            color: #475569;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .summary-section-title {
+            font-size: 11px;
+            font-weight: 700;
+            color: #64748b;
+            margin: 8px 0 4px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+        }
+        .summary-grid-3 {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+        .summary-item {
+            background: #ffffff;
+            padding: 6px 8px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+        }
+        .summary-item span {
+            display: block;
+            font-size: 9px;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+        .summary-item strong {
+            font-size: 12px;
+            color: #1e3a8a;
+        }
+        .summary-item.total-income-box {
+            background: #e0e7ff;
+            border-color: #c7d2fe;
+        }
+        .summary-item.total-income-box span {
+            color: #3730a3;
+        }
+        .summary-item.total-income-box strong {
+            color: #4338ca;
+        }
+        .summary-item.balance-box {
+            background: #f0fdf4;
+            border-color: #86efac;
+        }
+        .summary-item.balance-box span {
+            color: #166534;
+        }
+        .summary-item.balance-box strong {
+            color: #15803d;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            background: #f8fafc;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid #cbd5e1;
+        }
+        .category-item {
+            display: none;
+        }
+        .category-label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px 6px;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #334155;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s ease;
+            user-select: none;
+        }
+        .category-item:checked + .category-label {
+            background: #ef4444;
+            color: #ffffff;
+            border-color: #ef4444;
+            box-shadow: 0 4px 10px rgba(239, 68, 68, 0.25);
+        }
+        .amount-dynamic-group {
+            display: none;
+            background: #fff5f5;
+            border: 1.5px dashed #fca5a5;
+            padding: 16px;
+            border-radius: 14px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        .category-group:has(.category-item:checked) + .amount-dynamic-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .row-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+        .amount-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+        .amount-wrapper input {
+            width: 100%;
+            padding: 12px 40px 12px 16px;
+            border: 1px solid #f87171;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #dc2626;
+            outline: none;
+        }
+        .currency-symbol {
+            position: absolute;
+            right: 16px;
+            font-weight: 700;
+            font-size: 18px;
+            color: #ef4444;
+        }
+        .btn-add-item {
+            background: #0f172a;
+            color: white;
+            padding: 10px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-add-item:hover {
+            background: #1e293b;
+        }
+        .expense-list-container {
+            display: none;
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 14px;
+            border-radius: 12px;
+            margin-top: 5px;
+        }
+        .expense-list-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: #334155;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .expense-item-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #ffffff;
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            margin-bottom: 6px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .btn-remove {
+            color: #ef4444;
+            cursor: pointer;
+            font-weight: 700;
+            background: none;
+            border: none;
+            margin-left: 10px;
+        }
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 14px rgba(239, 68, 68, 0.3);
+            transition: all 0.2s ease;
+            margin-top: 10px;
+        }
+        @media (max-width: 550px) {
+            .category-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .row-2 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="expense-card">
+        <!-- Back Arrow Button -->
+        <a href="javascript:history.back()" class="back-btn" title="Back">&#8592;</a>
+
+        <h1 class="title">{% if view_mode %}View Expense{% else %}Add Expense{% endif %}</h1>
+        <p class="subtitle">Select month to view total spent & remaining balance</p>
+
+        <form class="expense-form" id="expenseForm" method="POST">
+            {% csrf_token %}
+
+            <fieldset {% if view_mode %}disabled{% endif %} style="border:none; padding:0; margin:0;">
+
+            <div class="form-group">
+                <label for="monthly-expense">Select Monthly Expense Period</label>
+                <input type="month" id="monthly-expense" name="monthly_expense" onchange="fetchMonthlyData(this.value)">
+
+                <!-- Compact Source-wise Monthly Summary Box -->
+                <div id="fetched-box" class="fetched-summary-box">
+                    <div class="summary-header">
+                        <span>Monthly Financial Summary</span>
+                    </div>
+
+                    <div class="summary-grid">
+                        <div class="summary-item">
+                            <span>Salary</span>
+                            <strong id="fetched-salary">₹0</strong>
+                        </div>
+                        <div class="summary-item">
+                            <span>Freelance</span>
+                            <strong id="fetched-freelance">₹0</strong>
+                        </div>
+                        <div class="summary-item">
+                            <span>Business</span>
+                            <strong id="fetched-business">₹0</strong>
+                        </div>
+                        <div class="summary-item">
+                            <span>Investment</span>
+                            <strong id="fetched-investment">₹0</strong>
+                        </div>
+                        <div class="summary-item">
+                            <span>Other</span>
+                            <strong id="fetched-other">₹0</strong>
+                        </div>
+                    </div>
+
+                    <div class="summary-section-title">Overview</div>
+                    <div class="summary-grid-3">
+                        <div class="summary-item total-income-box">
+                            <span>Total Income</span>
+                            <strong id="fetched-income">₹0</strong>
+                        </div>
+                        <div class="summary-item">
+                            <span>Total Spent</span>
+                            <strong id="fetched-total" style="color: #dc2626;">₹0</strong>
+                        </div>
+                        <div class="summary-item balance-box">
+                            <span>Balance</span>
+                            <strong id="fetched-balance">₹0</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group category-group">
+                <label>Category (Select one to enter amount)</label>
+                <div class="category-grid">
+                    <div>
+                        <input type="radio" id="cat-food" name="category" value="Food" class="category-item" {% if expense.category == 'Food' %}checked{% endif %}>
+                        <label for="cat-food" class="category-label">Food</label>
+                    </div>
+                    <div>
+                        <input type="radio" id="cat-social" name="category" value="Social" class="category-item" {% if expense.category == 'Social' %}checked{% endif %}>
+                        <label for="cat-social" class="category-label">Social</label>
+                    </div>
+                    <div>
+                        <input type="radio" id="cat-traffic" name="category" value="Traffic" class="category-item" {% if expense.category == 'Traffic' %}checked{% endif %}>
+                        <label for="cat-traffic" class="category-label">Traffic</label>
+                    </div>
+                    <div>
+                        <input type="radio" id="cat-shopping" name="category" value="Shopping" class="category-item" {% if expense.category == 'Shopping' %}checked{% endif %}>
+                        <label for="cat-shopping" class="category-label">Shopping</label>
+                    </div>
+                    <div>
+                        <input type="radio" id="cat-gift" name="category" value="Gift" class="category-item" {% if expense.category == 'Gift' %}checked{% endif %}>
+                        <label for="cat-gift" class="category-label">Gift</label>
+                    </div>
+                    <div>
+                        <input type="radio" id="cat-grocery" name="category" value="Grocery" class="category-item" {% if expense.category == 'Grocery' %}checked{% endif %}>
+                        <label for="cat-grocery" class="category-label">Grocery</label>
+                    </div>
+                    <div>
+                        <input type="radio" id="cat-education" name="category" value="Education" class="category-item" {% if expense.category == 'Education' %}checked{% endif %}>
+                        <label for="cat-education" class="category-label">Education</label>
+                    </div>
+                    <div>
+                        <input type="radio" id="cat-investment" name="category" value="Investment" class="category-item" {% if expense.category == 'Investment' %}checked{% endif %}>
+                        <label for="cat-investment" class="category-label">Investment</label>
+                    </div>
+                    <div>
+                        <input type="radio" id="cat-bills" name="category" value="Bills" class="category-item" {% if expense.category == 'Bills' %}checked{% endif %}>
+                        <label for="cat-bills" class="category-label">Bills</label>
+                    </div>
+                    <div>
+                        <input type="radio" id="cat-rentals" name="category" value="Rentals" class="category-item" {% if expense.category == 'Rentals' %}checked{% endif %}>
+                        <label for="cat-rentals" class="category-label">Rentals</label>
+                    </div>
+                    <div>
+                        <input type="radio" id="cat-medical" name="category" value="Medical" class="category-item" {% if expense.category == 'Medical' %}checked{% endif %}>
+                        <label for="cat-medical" class="category-label">Medical</label>
+                    </div>
+                    <div>
+                        <input type="radio" id="cat-other" name="category" value="Other" class="category-item" {% if expense.category == 'Other' %}checked{% endif %}>
+                        <label for="cat-other" class="category-label">Other</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Amount Field with Add to List Button -->
+            <div class="form-group amount-dynamic-group">
+                <label for="amount" style="color: #991b1b; font-weight: 700;">Enter Amount Spent (₹)</label>
+                <div class="amount-wrapper">
+                    <input type="number" id="amount" value="{{ expense.amount }}" placeholder="0.00" min="1" step="0.01">
+                    <span class="currency-symbol">₹</span>
+                </div>
+                {% if not view_mode %}
+                <button type="button" class="btn-add-item" onclick="addExpenseToList()">+ Add to List</button>
+                {% endif %}
+            </div>
+
+            <!-- Added Items Dynamic List Box -->
+            <div id="expenseListContainer" class="expense-list-container">
+                <div class="expense-list-title">
+                    <span>Added Items List</span>
+                    <span id="itemsTotalSum" style="color: #ef4444;">Total: ₹0</span>
+                </div>
+                <div id="expenseItemsList"></div>
+            </div>
+
+            <!-- Date & Payment Method Row -->
+            <div class="row-2">
+                <div class="form-group">
+                    <label for="expense-date">Date</label>
+                    <input type="date" id="expense-date" name="expense_date" value="{{ expense.expense_date|date:'Y-m-d' }}" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="payment-method">Payment Method</label>
+                    <select id="payment-method" name="payment_method" required>
+                        <option value="" disabled selected>Select Payment Method</option>
+                        <option value="UPI" {% if expense.payment_method == 'UPI' %}selected{% endif %}>UPI (GPay / PhonePe / Paytm)</option>
+                        <option value="Cash" {% if expense.payment_method == 'Cash' %}selected{% endif %}>Cash</option>
+                        <option value="Debit Card" {% if expense.payment_method == 'Debit Card' %}selected{% endif %}>Debit Card</option>
+                        <option value="Credit Card" {% if expense.payment_method == 'Credit Card' %}selected{% endif %}>Credit Card</option>
+                        <option value="Net Banking" {% if expense.payment_method == 'Net Banking' %}selected{% endif %}>Net Banking</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Description -->
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" placeholder="Write a short description or remark...">{{ expense.description }}</textarea>
+            </div>
+
+            <input type="hidden" id="expenseDataInput" name="expense_data">
+
+            </fieldset>
+
+            {% if not view_mode %}
+            <button type="submit" class="btn-submit">
+                Save Expense
+            </button>
+            {% endif %}
+
+        </form>
+    </div>
+
+    <!-- JavaScript Section -->
+    <script>
+        let expenseList = [];
+
+        // Backend dynamic data
+        function fetchMonthlyData(selectedMonth) {
+            const fetchedBox = document.getElementById('fetched-box');
+
+            if (selectedMonth) {
+                // Backend API
+                fetch(`/api/get-monthly-summary/?month=${selectedMonth}`)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network error');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        // Backend data set
+                        const salary = data.salary || 0;
+                        const freelance = data.freelance || 0;
+                        const business = data.business || 0;
+                        const investment = data.investment || 0;
+                        const other = data.other || 0;
+
+                        const totalIncome = data.total_income || 0;
+                        const totalSpent = data.total_spent || 0;
+                        const balance = data.balance || 0;
+
+                        document.getElementById('fetched-salary').innerText = '₹' + salary.toLocaleString('en-IN');
+                        document.getElementById('fetched-freelance').innerText = '₹' + freelance.toLocaleString('en-IN');
+                        document.getElementById('fetched-business').innerText = '₹' + business.toLocaleString('en-IN');
+                        document.getElementById('fetched-investment').innerText = '₹' + investment.toLocaleString('en-IN');
+                        document.getElementById('fetched-other').innerText = '₹' + other.toLocaleString('en-IN');
+
+                        document.getElementById('fetched-income').innerText = '₹' + totalIncome.toLocaleString('en-IN');
+                        document.getElementById('fetched-total').innerText = '₹' + totalSpent.toLocaleString('en-IN');
+                        document.getElementById('fetched-balance').innerText = '₹' + balance.toLocaleString('en-IN');
+
+                        fetchedBox.style.display = 'block';
+                    })
+                    .catch(error => {
+                        console.error('Error fetching dynamic data:', error);
+                        // API Issues
+                        document.getElementById('fetched-salary').innerText = '₹0';
+                        document.getElementById('fetched-freelance').innerText = '₹0';
+                        document.getElementById('fetched-business').innerText = '₹0';
+                        document.getElementById('fetched-investment').innerText = '₹0';
+                        document.getElementById('fetched-other').innerText = '₹0';
+                        document.getElementById('fetched-income').innerText = '₹0';
+                        document.getElementById('fetched-total').innerText = '₹0';
+                        document.getElementById('fetched-balance').innerText = '₹0';
+
+                        fetchedBox.style.display = 'block';
+                    });
+            } else {
+                fetchedBox.style.display = 'none';
+            }
+        }
+
+        function addExpenseToList() {
+            const selectedCategory = document.querySelector('input[name="category"]:checked');
+            const amountInput = document.getElementById('amount');
+            const amountValue = parseFloat(amountInput.value);
+
+            if (!selectedCategory) {
+                alert("Please select a category!");
+                return;
+            }
+
+            if (isNaN(amountValue) || amountValue <= 0) {
+                alert("Please enter a valid amount!");
+                return;
+            }
+
+            expenseList.push({
+                category: selectedCategory.value,
+                amount: amountValue
+            });
+
+            amountInput.value = '';
+            selectedCategory.checked = false;
+
+            renderExpenseList();
+        }
+
+        function removeExpenseItem(index) {
+            expenseList.splice(index, 1);
+            renderExpenseList();
+        }
+
+        function renderExpenseList() {
+            const container = document.getElementById('expenseListContainer');
+            const listDiv = document.getElementById('expenseItemsList');
+            const totalSumSpan = document.getElementById('itemsTotalSum');
+
+            if (expenseList.length === 0) {
+                container.style.display = 'none';
+                return;
+            }
+
+            container.style.display = 'block';
+            listDiv.innerHTML = '';
+
+            let grandTotal = 0;
+
+            expenseList.forEach((item, index) => {
+                grandTotal += item.amount;
+                const itemRow = document.createElement('div');
+                itemRow.className = 'expense-item-row';
+                itemRow.innerHTML = `
+                    <span>${item.category}</span>
+                    <span>₹${item.amount.toLocaleString('en-IN')}
+                        <button type="button" class="btn-remove" onclick="removeExpenseItem(${index})">✕</button>
+                    </span>
+                `;
+                listDiv.appendChild(itemRow);
+            });
+
+            totalSumSpan.innerText = 'Total: ₹' + grandTotal.toLocaleString('en-IN');
+        }
+
+        document.getElementById('expenseForm').addEventListener('submit', function(e) {
+            if (expenseList.length === 0) {
+                e.preventDefault();
+                alert("Please add at least one item using '+ Add to List' before submitting!");
+            } else {
+                document.getElementById('expenseDataInput').value = JSON.stringify(expenseList);
+            }
+        });
+    </script>
+
+</body>
+</html>
