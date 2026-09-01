@@ -721,10 +721,12 @@ def dashboard_view(request):
     income_dict = defaultdict(float)
     for inc in user_incomes:
         if inc.date:
-            month_name = inc.date.strftime('%b')
-            income_dict[month_name] += float(inc.amount)
-    income_months = list(income_dict.keys())
-    income_month_data = list(income_dict.values())
+            key = inc.date.strftime('%Y-%m')  # year-month key, sorting साठी
+            income_dict[key] += float(inc.amount)
+
+    sorted_keys = sorted(income_dict.keys())  # chronological order
+    income_months = [datetime.strptime(k, '%Y-%m').strftime('%b %Y') for k in sorted_keys]
+    income_month_data = [income_dict[k] for k in sorted_keys]
 
     expense_dict = defaultdict(float)
     for exp in user_expenses:
